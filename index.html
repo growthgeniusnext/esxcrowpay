@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GarantiePay - Tiers de Confiance Éphémère Pure</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <!-- EN-TÊTE -->
+    <header>
+        <img src="ChatGPT_Image_6_juin_2026__00_06_17-removebg-preview.png" alt="GarantiePay Logo" class="main-logo">
+        <p>Séquestre Volatile & Destruction Immédiate après Clôture</p>
+    </header>
+
+    <!-- FORMULAIRE : CRÉER UNE COURSE -->
+    <div class="card" id="zoneCreation">
+        <div class="card-title">📦 Lancer une course éphémère</div>
+        <p class="card-instruction" style="margin-bottom: 1rem;">Dès la validation ou l'expiration, cette course disparaîtra à jamais. Seul le reçu SVG persistera.</p>
+        
+        <div class="form-group">
+            <input type="text" id="inputNomCourse" placeholder="Désignation (ex: Colis High-Tech)" class="input-text-left">
+            <input type="text" id="inputNomLivreur" placeholder="Nom du livreur pour cette course" class="input-text-left">
+            
+            <div class="grid-inputs">
+                <input type="number" id="inputMontantMarchand" placeholder="Montant Marchand (FCFA / €)" class="input-text-left">
+                <input type="number" id="inputMontantLivreur" placeholder="Frais Livreur (FCFA / €)" class="input-text-left">
+            </div>
+            
+            <button class="btn btn-primary" onclick="creerNouvelleCourse()">Bloquer les fonds & Générer la session</button>
+        </div>
+    </div>
+
+    <!-- ZONE D'AFFICHAGE DE LA COURSE ACTIVE -->
+    <div id="zoneCourseActive" class="hidden">
+        <div class="card">
+            <div class="status-container">
+                <div>
+                    <span class="order-title" id="displayNomCourse">Course</span>
+                    <p class="order-subtitle">Livreur assigné : <strong id="displayNomLivreur">-</strong></p>
+                    <p class="financial-split">
+                        Séquestre éphémère : <span class="price-tag" id="splitMarchand">0</span> (Marchand) + <span class="price-tag" id="splitLivreur">0</span> (Livreur)
+                    </p>
+                </div>
+                <span id="statutBadge" class="badge badge-en_cours">Fonds Séquestrés</span>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- CÔTÉ CLIENT (QR CODE) -->
+            <div class="card text-center">
+                <div class="card-title" style="justify-content: center;">🛒 Écran Client</div>
+                <p class="card-instruction">Faites scanner ce code par le livreur. Si vous oubliez, le système libérera les fonds automatiquement après le délai de grâce.</p>
+                
+                <div class="qr-container">
+                    <img id="qrCodeImg" src="" alt="QR Code" class="qr-image">
+                    <div class="code-label" style="margin-top: 0.5rem;">Secours : <span id="buyerCodeDisplay" style="font-weight: bold;">GP-XXXX</span></div>
+                </div>
+            </div>
+
+            <!-- CÔTÉ LIVREUR -->
+            <div class="card">
+                <div class="card-title">🛵 Écran Livreur</div>
+                <p class="card-instruction-vendeur">Scannez le QR Code. En cas d'oubli du client, utilisez le bouton de secours après livraison.</p>
+                
+                <div class="input-section" style="margin-top: 0; padding-top: 0; border: none;">
+                    <input type="text" id="vendeurInputCode" placeholder="Scanner ou Saisir le code" maxlength="9">
+                    <button class="btn btn-success" onclick="verifierCode('SCAN_OK')">⚡ Valider via QR Code</button>
+                </div>
+
+                <!-- LE BOUTON DE SECOURS SI L'ACHETEUR OUBLIE -->
+                <div style="margin-top: 1rem; border-top: 1px dashed var(--border); padding-top: 1rem;">
+                    <p class="card-instruction" style="color: var(--danger); font-weight: 500;">L'acheteur a oublié de scanner ?</p>
+                    <button class="btn btn-danger" style="background: #fff5f5; color: var(--danger);" onclick="verifierCode('OUBLI_CLIENT')">⏰ Forcer la validation (Oubli Client)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ZONE DE REÇU UNIQUE -->
+    <div id="zoneRecuRecuperation" class="hidden">
+        <div class="card text-center text-success-card">
+            <div class="card-title" style="justify-content: center; color: var(--success);">🔒 Session détruite & Impossible à restaurer</div>
+            <p style="font-size: 0.9rem; margin-bottom: 1.5rem; color: var(--text-main);">
+                Conformément au protocole éphémère de GarantiePay, la course a été effacée de la mémoire vive. Seul ce reçu SVG fait foi du Split Payment.
+            </p>
+            <button class="btn btn-success" id="btnDownload">💾 Télécharger l'unique Reçu Officiel (SVG)</button>
+            <button class="btn btn-primary" style="background-color: var(--text-muted); margin-top: 1rem;" onclick="reinitialiserApplication()">Créer une nouvelle course</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentCourse = null;
+    let recuSvgBlobUrl = null;
+
+    function genererCode() {
+        const caracteres = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = 'GP-';
+        for (let i = 0; i < 4; i++) code += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+        return code;
+    }
+
+    function creerNouvelleCourse() {
+        const nomCourse = document.getElementById('inputNomCourse').value.trim();
+        const nomLivreur = document.getElementById('inputNomLivreur').value.trim();
+        const mMarchand = document.getElementById('inputMontantMarchand').value.trim();
+        const mLivreur = document.getElementById('inputMontantLivreur').value.trim();
+
+        if (!nomCourse || !nomLivreur || !mMarchand || !mLivreur) {
+            alert("Veuillez remplir tous les champs financiers.");
+            return;
+        }
+
+        currentCourse = {
+            nom: nomCourse,
+            livreur: nomLivreur,
+            montantM: mMarchand,
+            montantL: mLivreur,
+            codeSecret: genererCode(),
+            created_at: new Date()
+        };
+
+        document.getElementById('displayNomCourse').innerText = currentCourse.nom;
+        document.getElementById('displayNomLivreur').innerText = currentCourse.livreur;
+        document.getElementById('splitMarchand').innerText = currentCourse.montantM + " F";
+        document.getElementById('splitLivreur').innerText = currentCourse.montantL + " F";
+        document.getElementById('buyerCodeDisplay').innerText = currentCourse.codeSecret;
+        
+        document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${currentCourse.codeSecret}`;
+
+        document.getElementById('zoneCreation').classList.add('hidden');
+        document.getElementById('zoneCourseActive').classList.remove('hidden');
+        document.getElementById('zoneRecuRecuperation').classList.add('hidden');
+        document.getElementById('vendeurInputCode').value = "";
+    }
+
+    function verifierCode(mode) {
+        if (!currentCourse) return;
+
+        let validationValide = false;
+        let motifFin = "Validation normale par QR Code";
+
+        if (mode === 'SCAN_OK') {
+            const codeSaisi = document.getElementById('vendeurInputCode').value.trim().toUpperCase();
+            if (codeSaisi === currentCourse.codeSecret) {
+                validationValide = true;
+            } else {
+                alert("QR Code ou code saisi incorrect.");
+                return;
+            }
+        } else if (mode === 'OUBLI_CLIENT') {
+            // Simulation : L'acheteur a oublié, le livreur force la validation
+            validationValide = true;
+            motifFin = "Clôture forcée (Oubli scan acheteur / Délai dépassé)";
+        }
+
+        if (validationValide) {
+            // 1. Génération du reçu avec les données encore en mémoire
+            genererRecuEfemere(motifFin);
+
+            // 2. DESTRUCTION TOTALE ET IRRÉVERSIBLE DE LA COURSE
+            currentCourse = null; 
+
+            // 3. Changement d'écran
+            document.getElementById('zoneCourseActive').classList.add('hidden');
+            document.getElementById('zoneRecuRecuperation').classList.remove('hidden');
+            
+            alert("Sécurité GarantiePay : Données de course effacées. Argent distribué au marchand et au livreur.");
+        }
+    }
+
+    function genererRecuEfemere(motif) {
+        const dateJour = new Date().toLocaleDateString('fr-FR');
+        const heureJour = new Date().toLocaleTimeString('fr-FR');
+
+        const svgContent = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 580" width="450" height="580">
+            <rect width="450" height="580" fill="#f8fafc" rx="16"/>
+            <rect x="15" y="15" width="420" height="550" fill="#ffffff" rx="12" stroke="#e2e8f0" stroke-width="2"/>
+            
+            <text x="225" y="95" font-family="Segoe UI, Arial" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="middle">garantiepay</text>
+            <text x="225" y="115" font-family="Segoe UI, Arial" font-size="10" font-weight="bold" fill="#64748b" text-anchor="middle" letter-spacing="1.5">BY NEXT GENIUS GENERATION</text>
+            
+            <circle cx="225" cy="175" r="28" fill="#dcfce7"/>
+            <path d="M215 175 l7 7 l14 -14" stroke="#10b981" stroke-width="4" fill="none" stroke-linecap="round"/>
+            
+            <text x="225" y="230" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" fill="#10b981" text-anchor="middle">REÇU DE SÉQUESTRE EXTINCT</text>
+            
+            <line x1="50" y1="255" x2="400" y2="255" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,5" />
+            
+            <text x="60" y="295" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#64748b">Objet :</text>
+            <text x="220" y="295" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#0f172a">${currentCourse.nom}</text>
+            
+            <text x="60" y="330" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#64748b">Livreur :</text>
+            <text x="220" y="330" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#2563eb">${currentCourse.livreur}</text>
+            
+            <text x="60" y="365" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#64748b">Payé Marchand :</text>
+            <text x="220" y="365" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#10b981">${currentCourse.montantM} F (Split Automatique)</text>
+            
+            <text x="60" y="400" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#64748b">Payé Livreur :</text>
+            <text x="220" y="400" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#2563eb">${currentCourse.montantL} F (Split Automatique)</text>
+            
+            <text x="60" y="435" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#64748b">Statut final :</text>
+            <text x="220" y="435" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#64748b">${motif}</text>
+            
+            <text x="60" y="470" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#64748b">Date & Heure :</text>
+            <text x="220" y="470" font-family="Segoe UI, Arial" font-size="13" fill="#0f172a">${dateJour} à ${heureJour}</text>
+            
+            <line x1="50" y1="500" x2="400" y2="500" stroke="#e2e8f0" stroke-width="1" />
+            <text x="225" y="530" font-family="Segoe UI, Arial" font-size="9" fill="#94a3b8" text-anchor="middle">Attention : Aucune donnée restante en base. Conservez ce reçu.</text>
+        </svg>`;
+
+        if (recuSvgBlobUrl) URL.revokeObjectURL(recuSvgBlobUrl);
+        const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+        recuSvgBlobUrl = URL.createObjectURL(blob);
+        
+        document.getElementById('btnDownload').onclick = function() {
+            const a = document.createElement('a');
+            a.href = recuSvgBlobUrl;
+            a.download = `Recu_Unique_GarantiePay.svg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        };
+    }
+
+    function reinitialiserApplication() {
+        document.getElementById('inputNomCourse').value = "";
+        document.getElementById('inputNomLivreur').value = "";
+        document.getElementById('inputMontantMarchand').value = "";
+        document.getElementById('inputMontantLivreur').value = "";
+        document.getElementById('zoneRecuRecuperation').classList.add('hidden');
+        document.getElementById('zoneCreation').classList.remove('hidden');
+    }
+</script>
+</body>
+</html>

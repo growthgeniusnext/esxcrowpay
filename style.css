@@ -1,0 +1,241 @@
+/* --- COMPATIBILITÉ ET VARIABLES --- */
+:root {
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #10b981;
+    --danger: #ef4444;
+    --border: #e2e8f0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 800px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.main-logo {
+    max-width: 240px;
+    height: auto;
+    margin-bottom: 0.25rem;
+}
+
+header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* --- CARTES ET GRILLE --- */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .grid { 
+        grid-template-columns: 1fr 1fr; 
+    }
+}
+
+/* --- FORMULAIRES ET INPUTS GRILLE --- */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.grid-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.input-text-left {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    text-align: left !important;
+    text-transform: none !important;
+}
+
+.input-text-left:focus {
+    outline: 2px solid var(--primary);
+}
+
+/* --- AFFICHAGE FINANCIER --- */
+.financial-split {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    background: #f8fafc;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.price-tag {
+    font-weight: bold;
+    color: var(--text-main);
+}
+
+/* --- COMPOSANTS INTERNES --- */
+.status-container {
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+}
+
+.order-title {
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+.order-subtitle {
+    font-size: 0.85rem; 
+    color: var(--text-muted);
+}
+
+.card-instruction, .card-instruction-vendeur {
+    font-size: 0.85rem; 
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+}
+
+/* --- DESIGN DU QR CODE --- */
+.qr-container {
+    background: #ffffff;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.qr-image {
+    width: 160px;
+    height: 160px;
+    display: block;
+    margin: 0 auto;
+}
+
+/* --- BADGES DE STATUT --- */
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.badge-en_cours { background: #ffe4e6; color: #9f1239; } /* Teinte rouge/séquestre blocké */
+.badge-livre { background: #dcfce7; color: #14532d; }
+.badge-litige { background: #fee2e2; color: #991b1b; }
+.badge-termine { background: #f1f5f9; color: #334155; }
+
+/* --- FORMULAIRES DE CLÔTURE --- */
+.input-section {
+    margin-top: 1.5rem; 
+    border-top: 1px solid var(--border); 
+    padding-top: 1rem;
+}
+
+.input-label {
+    font-size: 0.85rem; 
+    font-weight: 600;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 1rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+    font-family: monospace;
+    text-transform: uppercase;
+}
+
+/* --- BOUTONS --- */
+.btn {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.5rem;
+}
+
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fca5a5; }
+.btn-danger:hover { background: #fee2e2; }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #059669; }
+
+/* --- LOGS --- */
+.logs {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: #f1f5f9;
+    padding: 1rem;
+    border-radius: 6px;
+    font-family: monospace;
+    white-space: pre-line;
+}
+
+.text-success-card {
+    border: 1px solid #a7f3d0;
+    background: #f0fdf4;
+}
+
+/* --- OUTILS --- */
+.hidden { display: none !important; }
+.text-center { text-align: center; }
